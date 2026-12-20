@@ -1,0 +1,109 @@
+create or alter procedure bronze.load_bronze
+	As
+	begin
+	declare @start_time datetime,@end_time datetime, @batch_start_time datetime,@batch_end_time datetime;
+		Begin Try
+		set @batch_start_time=GETDATE()
+		set @start_time=GETDATE();
+		Truncate table bronze.crm_cust_info
+		BULK INSERT bronze.crm_cust_info
+		from 'C:\Users\sai.sowmya.thonta\OneDrive - Accenture\AzureDataEngineering\SQL\sql-data-warehouse-project-main\sql-data-warehouse-project-main\01_datasets\source_crm\cust_info.csv'
+		With(
+		Firstrow=2,
+		Fieldterminator=',',
+		tablock
+		);
+		set @end_time=GETDATE();
+		print 'Load Duration:'+ Cast(datediff(second,@start_time,@end_time)as nvarchar(20))+' seconds';
+
+		select count(*)
+		from bronze.crm_cust_info
+
+		set @start_time=GETDATE();
+		Truncate table bronze.crm_prd_info
+		BULK INSERT bronze.crm_prd_info
+		from 'C:\Users\sai.sowmya.thonta\OneDrive - Accenture\AzureDataEngineering\SQL\sql-data-warehouse-project-main\sql-data-warehouse-project-main\01_datasets\source_crm\prd_info.csv'
+		With(
+		Firstrow=2,
+		Fieldterminator=',',
+		tablock
+		);
+		set @end_time=GETDATE();
+		print 'Load Duration:'+ Cast(datediff(second,@start_time,@end_time)as nvarchar(20))+' seconds';
+
+		select count(*)
+		from bronze.crm_prd_info
+
+		set @start_time=GETDATE();
+		Truncate table bronze.crm_sales_details
+		BULK INSERT bronze.crm_sales_details
+		from 'C:\Users\sai.sowmya.thonta\OneDrive - Accenture\AzureDataEngineering\SQL\sql-data-warehouse-project-main\sql-data-warehouse-project-main\01_datasets\source_crm\sales_details.csv'
+		With(
+		Firstrow=2,
+		Fieldterminator=',',
+		tablock
+		);
+		set @end_time=GETDATE();
+		print 'Load Duration:'+ Cast(datediff(second,@start_time,@end_time)as nvarchar(20))+' seconds';
+
+		select count(*)
+		from bronze.crm_sales_details
+
+		set @start_time=GETDATE();
+		Truncate table bronze.erp_cust_AZ12
+		BULK INSERT bronze.erp_cust_AZ12
+		from 'C:\Users\sai.sowmya.thonta\OneDrive - Accenture\AzureDataEngineering\SQL\sql-data-warehouse-project-main\sql-data-warehouse-project-main\01_datasets\source_erp\CUST_AZ12.csv'
+		With(
+		Firstrow=2,
+		Fieldterminator=',',
+		tablock
+		);
+		set @end_time=GETDATE();
+		print 'Load Duration:'+ Cast(datediff(second,@start_time,@end_time)as nvarchar(20))+' seconds';
+
+		select count(*)
+		from bronze.erp_cust_AZ12
+
+		set @start_time=GETDATE();
+		Truncate table bronze.erp_loc_a101
+		BULK INSERT bronze.erp_loc_a101
+		from 'C:\Users\sai.sowmya.thonta\OneDrive - Accenture\AzureDataEngineering\SQL\sql-data-warehouse-project-main\sql-data-warehouse-project-main\01_datasets\source_erp\LOC_A101.csv'
+		With(
+		Firstrow=2,
+		Fieldterminator=',',
+		tablock
+		);
+		set @end_time=GETDATE();
+		print 'Load Duration:'+ Cast(datediff(second,@start_time,@end_time)as nvarchar(20))+' seconds';
+
+		select count(*)
+		from bronze.erp_loc_a101
+
+		set @start_time=GETDATE();
+		Truncate table bronze.erp_px_cat_g1v2
+		BULK INSERT bronze.erp_px_cat_g1v2
+		from 'C:\Users\sai.sowmya.thonta\OneDrive - Accenture\AzureDataEngineering\SQL\sql-data-warehouse-project-main\sql-data-warehouse-project-main\01_datasets\source_erp\PX_CAT_G1V2.csv'
+		With(
+		Firstrow=2,
+		Fieldterminator=',',
+		tablock
+		);
+		set @end_time=GETDATE();
+		print 'Load Duration:'+ Cast(datediff(millisecond,@start_time,@end_time)	as nvarchar(20))+' seconds';
+
+		select count(*)
+		from bronze.erp_px_cat_g1v2
+
+				set @batch_end_time=Getdate()
+				print 'Total Load Duration:'+ cast(datediff(second,@batch_start_time,@batch_end_time) as nvarchar(50))+' seconds'
+
+		end try
+	 
+
+		Begin Catch
+		 print 'Error Occured during the load'
+		 print 'Error Message'+Error_Message();
+		End Catch
+	end
+
+	exec bronze.load_bronze
